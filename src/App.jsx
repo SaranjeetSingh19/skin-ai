@@ -4,9 +4,11 @@ import { Send, Sparkles, Heart, Star, MessageCircle, Loader2, Moon, Sun } from "
 
  const apiKey = import.meta.env.VITE_GEMINI_KEY;
 
-const genAI = new GoogleGenerativeAI(apiKey);
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
+const genAI = new GoogleGenerativeAI(apiKey, {
+  // Explicitly set the base URL to the latest stable endpoint (v1)
+  baseURL: "https://generativelanguage.googleapis.com/v1" 
+});// const model = genAI.getGenerativeModel({ model: "gemini-1.0-flash" });  
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 function App() {
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
