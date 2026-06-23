@@ -8,7 +8,7 @@ const genAI = new GoogleGenerativeAI(apiKey, {
   // Explicitly set the base URL to the latest stable endpoint (v1)
   baseURL: "https://generativelanguage.googleapis.com/v1" 
 });// const model = genAI.getGenerativeModel({ model: "gemini-1.0-flash" });  
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 function App() {
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
@@ -25,23 +25,44 @@ function App() {
       .replace(/\n/g, '<br/>'); // Single line breaks -> br tags
   };
 
-  const handleSubmit = async (e) => {
+const handleSubmit = async (e) => {
     e.preventDefault();
     if (!prompt.trim()) return;
     
     setLoading(true);
     setResponse("");
 
-    try {
-      // Add skincare-specific context to get better formatted responses
-      const skincarePrompt = `As a professional skincare AI assistant, please provide clear, well-structured advice about: ${prompt}. 
+    const skincarePrompt = `As a professional skincare AI assistant, please provide clear, well-structured advice about: ${prompt}. 
       Format your response with clear sections and avoid excessive bold formatting. Focus on actionable, gentle advice.`;
-      
-      const result = await model.generateContent(skincarePrompt);
+
+    // Helper function for automatic retries
+    const fetchWithRetry = async (text, retries = 3, delay = 2000) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          return await model.generateContent(text);
+        } catch (error) {
+          if (error.message.includes("503") && i < retries - 1) {
+            console.log(`Traffic high. Retrying in ${delay / 1000}s...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2; // Double the wait time for the next retry (Exponential Backoff)
+          } else {
+            throw error; // Throw if it's not a 503, or if we ran out of retries
+          }
+        }
+      }
+    };
+
+    try {
+      const result = await fetchWithRetry(skincarePrompt);
       setResponse(result.response.text());
     } catch (err) {
       console.error("Gemini API error:", err);
-      setResponse("Error: " + err.message);
+      // Give the user a friendly error message instead of developer jargon
+      if (err.message.includes("503")) {
+        setResponse("Our AI experts are currently helping a lot of people! 🌸 Please give it a few minutes and try asking again.");
+      } else {
+        setResponse("Oops, something went wrong: " + err.message);
+      }
     } finally {
       setLoading(false);
     }
