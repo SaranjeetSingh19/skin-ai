@@ -1,14 +1,21 @@
 import { useState } from "react";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { Send, Sparkles, Heart, Star, MessageCircle, Loader2, Moon, Sun } from "lucide-react";
+import { Send, Sparkles, Heart, Star, MessageCircle, Loader2, Moon, Sun, Linkedin } from "lucide-react";
 
  const apiKey = import.meta.env.VITE_GEMINI_KEY;
 
-const genAI = new GoogleGenerativeAI(apiKey, {
-  // Explicitly set the base URL to the latest stable endpoint (v1)
-  baseURL: "https://generativelanguage.googleapis.com/v1" 
-});// const model = genAI.getGenerativeModel({ model: "gemini-1.0-flash" });  
-const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+// const genAI = new GoogleGenerativeAI(apiKey, {
+//   baseURL: "https://generativelanguage.googleapis.com/v1" 
+// });
+
+const genAI = new GoogleGenerativeAI(apiKey);
+
+
+
+// const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
+
 function App() {
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState("");
@@ -16,13 +23,12 @@ function App() {
   const [darkMode, setDarkMode] = useState(false);
 
   const formatResponse = (text) => {
-    // Clean up excessive markdown formatting
     return text
-      .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="text-pink-700 font-semibold">$1</strong>') // ***text*** -> strong
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-pink-600 font-medium">$1</strong>') // **text** -> strong
-      .replace(/\*(.*?)\*/g, '<em class="text-gray-700 italic">$1</em>') // *text* -> em
-      .replace(/\n\n/g, '</p><p class="mb-4">') // Double line breaks -> new paragraphs
-      .replace(/\n/g, '<br/>'); // Single line breaks -> br tags
+      .replace(/\*\*\*(.*?)\*\*\*/g, '<strong class="text-pink-700 font-semibold">$1</strong>')  
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-pink-600 font-medium">$1</strong>') 
+      .replace(/\*(.*?)\*/g, '<em class="text-gray-700 italic">$1</em>')  
+      .replace(/\n\n/g, '</p><p class="mb-4">') 
+      .replace(/\n/g, '<br/>');  
   };
 
 const handleSubmit = async (e) => {
@@ -44,9 +50,9 @@ const handleSubmit = async (e) => {
           if (error.message.includes("503") && i < retries - 1) {
             console.log(`Traffic high. Retrying in ${delay / 1000}s...`);
             await new Promise(resolve => setTimeout(resolve, delay));
-            delay *= 2; // Double the wait time for the next retry (Exponential Backoff)
+            delay *= 2;  
           } else {
-            throw error; // Throw if it's not a 503, or if we ran out of retries
+            throw error;  
           }
         }
       }
@@ -57,7 +63,7 @@ const handleSubmit = async (e) => {
       setResponse(result.response.text());
     } catch (err) {
       console.error("Gemini API error:", err);
-      // Give the user a friendly error message instead of developer jargon
+
       if (err.message.includes("503")) {
         setResponse("Our AI experts are currently helping a lot of people! 🌸 Please give it a few minutes and try asking again.");
       } else {
@@ -75,7 +81,6 @@ const handleSubmit = async (e) => {
         : 'bg-gradient-to-br from-pink-50 via-rose-50 to-purple-50'
     }`}>
       
-      {/* Theme Toggle Button */}
       <div className="fixed top-4 right-4 z-50">
         <button
           onClick={() => setDarkMode(!darkMode)}
@@ -89,7 +94,6 @@ const handleSubmit = async (e) => {
         </button>
       </div>
 
-      {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className={`absolute top-20 left-10 w-32 h-32 rounded-full opacity-20 animate-pulse ${
           darkMode ? 'bg-pink-400' : 'bg-pink-200'
@@ -404,11 +408,21 @@ const handleSubmit = async (e) => {
           }`}>
             Remember: Always patch test new products and consult a dermatologist for serious concerns 🌸
           </p>
-          <div className={`text-xs ${
+          <div className={`text-xs flex justify-center items-center gap-2 ${
             darkMode ? 'text-pink-400/80' : 'text-gray-400/80'
           }`}>
-            <p className="font-medium">Sweta Pradhan</p>
-            <p>Roll Number: 25scs1003002257</p>
+<span>Designed & Built by</span>
+            <a 
+              href="https://www.linkedin.com/in/ujjval-dubey" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className={`flex items-center gap-1.5 transition-all duration-300 border-b border-transparent pb-0.5 ${
+                darkMode ? 'hover:text-pink-400 hover:border-pink-400' : 'hover:text-pink-600 hover:border-pink-600'
+              }`}
+            >
+              <Linkedin className="w-4 h-4" />
+              <span>Ujjval Dubey</span>
+            </a>
           </div>
         </div>
       </div>
